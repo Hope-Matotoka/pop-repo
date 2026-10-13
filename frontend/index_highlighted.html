@@ -18,7 +18,10 @@
     --text:#f3f3f3;
     --muted:#8b8b8b;
     --red:#ff4d4d;
+    --red-bright:#ff1e1e;
+    --red-soft:rgba(255,77,77,.12);
     --orange:#ff9f1a;
+    --orange-soft:rgba(255,159,26,.12);
     --radius:14px;
   }
   html,body{height:100%}
@@ -36,7 +39,6 @@
   }
   ::selection{background:var(--yellow);color:#000}
 
-  /* ---------- layout ---------- */
   .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
 
   header.top{
@@ -88,7 +90,6 @@
   }
   @media(max-width:900px){ .grid{grid-template-columns:1fr} }
 
-  /* ---------- cards ---------- */
   .card{
     background:linear-gradient(180deg,var(--panel),#0e0e0e);
     border:1px solid var(--border);
@@ -99,10 +100,46 @@
   .card h2{
     margin:0 0 14px;font-size:11.5px;letter-spacing:.16em;
     text-transform:uppercase;color:var(--muted);font-weight:700;
+    display:flex;align-items:center;gap:8px;
   }
   .card h2 .accent{color:var(--yellow)}
+  .card h2 .count{
+    margin-left:auto;
+    font-size:10.5px;letter-spacing:.05em;color:var(--muted);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600;
+  }
 
-  /* ---------- drop zone ---------- */
+  /* ---------- collapsible sections ---------- */
+  details.collapse{display:block}
+  details.collapse > summary{
+    cursor:pointer;
+    list-style:none;
+    display:flex;align-items:center;gap:9px;
+    margin:0;
+    font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;
+    padding:2px 0;
+    user-select:none;
+    transition:color .16s;
+  }
+  details.collapse > summary::-webkit-details-marker{display:none}
+  details.collapse > summary::before{
+    content:"▸";flex:none;color:var(--yellow);
+    font-size:11px;line-height:1;transform:translateY(.5px);
+  }
+  details.collapse[open] > summary::before{content:"▾"}
+  details.collapse > summary:hover{color:var(--text)}
+  details.collapse > summary:focus-visible{outline:none;color:var(--text)}
+  details.collapse > summary .accent{color:var(--yellow)}
+  details.collapse > summary .hint{
+    margin-left:auto;
+    font-size:10px;letter-spacing:.08em;text-transform:none;
+    font-weight:600;color:#5f5f5f;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  details.collapse[open] > summary .hint{color:var(--muted)}
+  details.collapse .collapse-body{padding-top:14px}
+
   .drop{
     display:block;cursor:pointer;
     border:1.5px dashed var(--border-2);
@@ -140,7 +177,6 @@
   }
   .file-line .name{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-  /* ---------- buttons ---------- */
   .btn{
     appearance:none;border:1px solid transparent;border-radius:10px;
     padding:11px 18px;font-size:13.5px;font-weight:700;letter-spacing:.03em;
@@ -151,10 +187,10 @@
   .btn.primary:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;transform:none}
   .btn.ghost{background:transparent;border-color:var(--border-2);color:var(--text)}
   .btn.ghost:hover{border-color:var(--yellow);color:var(--yellow)}
+  .btn.tiny{padding:6px 11px;font-size:11.5px;border-radius:8px}
   .btn-row{display:flex;gap:10px;margin-top:14px}
   .btn-row .btn{flex:1}
 
-  /* ---------- verdict ---------- */
   .result-head{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
   .ring-wrap{position:relative;width:132px;height:132px;flex:none}
   .ring{width:132px;height:132px;transform:rotate(-90deg)}
@@ -179,7 +215,15 @@
     border:1px solid var(--border-2);color:var(--muted);background:#0e0e0e;
   }
   .pill.pass{background:var(--yellow);color:#000;border-color:var(--yellow)}
-  .pill.fail{background:rgba(255,77,77,.12);color:var(--red);border-color:rgba(255,77,77,.5)}
+  .pill.fail{background:var(--red-soft);color:var(--red);border-color:rgba(255,77,77,.5)}
+  .pill.critical{
+    background:var(--red-bright);color:#fff;border-color:var(--red-bright);
+    animation:pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 0 rgba(255,30,30,.6)}
+    50%{box-shadow:0 0 0 10px rgba(255,30,30,0)}
+  }
   .verdict-info h3{margin:12px 0 4px;font-size:20px;letter-spacing:-.01em}
   .verdict-info p{margin:0;color:var(--muted);font-size:12.5px}
   .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
@@ -189,7 +233,6 @@
     font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
   }
 
-  /* ---------- score bars ---------- */
   .bar-row{margin-bottom:14px}
   .bar-row:last-child{margin-bottom:0}
   .bar-top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px}
@@ -204,7 +247,52 @@
   .bar > span.low{background:linear-gradient(90deg,#8a1f1f,var(--red))}
   .bar > span.mid{background:linear-gradient(90deg,#a35c00,var(--orange))}
 
-  /* ---------- lists ---------- */
+  .annotated{
+    position:relative;
+    border-radius:12px;
+    overflow:hidden;
+    background:#000;
+    border:1px solid var(--border-2);
+    box-shadow:0 0 0 1px rgba(255,212,0,.08), 0 30px 60px -30px rgba(0,0,0,.9);
+  }
+  .annotated img{display:block;width:100%;height:auto}
+  .annotated .legend{
+    position:absolute;left:10px;bottom:10px;
+    display:flex;flex-direction:column;gap:5px;
+    background:rgba(0,0,0,.75);
+    border:1px solid var(--border-2);
+    border-radius:8px;
+    padding:8px 10px;
+    font-size:10.5px;
+    letter-spacing:.04em;
+    backdrop-filter:blur(6px);
+  }
+  .annotated .legend span{display:inline-flex;align-items:center;gap:7px;color:#ddd}
+  .legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+  .legend .sw.red{background:transparent;border:2.5px solid var(--red)}
+  .legend .sw.orange{background:transparent;border:2.5px solid var(--orange)}
+  .legend .sw.conflict{background:transparent;border:2.5px solid var(--red-bright)}
+
+  .img-actions{
+    display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;
+  }
+
+  .finding-group{margin-bottom:16px}
+  .finding-group:last-child{margin-bottom:0}
+  .finding-group h4{
+    font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--muted);margin:0 0 8px;font-weight:700;
+    display:flex;align-items:center;gap:6px;
+  }
+  .finding-group h4::before{
+    content:"";width:6px;height:6px;border-radius:50%;
+    background:var(--yellow);
+  }
+  .finding-group.ela h4::before{background:var(--yellow)}
+  .finding-group.ocr h4::before{background:#7fd1ff}
+  .finding-group.metadata h4::before{background:var(--orange)}
+  .finding-group.ai h4::before{background:#a78bfa}
+
   ul.issues{margin:0;padding:0;list-style:none}
   ul.issues li{
     position:relative;padding:9px 12px 9px 32px;font-size:13px;
@@ -219,6 +307,22 @@
   }
   ul.issues li.sev-high::before{background:var(--red);box-shadow:0 0 8px rgba(255,77,77,.8)}
   ul.issues li.sev-ok::before{background:var(--yellow);box-shadow:0 0 8px rgba(255,212,0,.8)}
+  ul.issues li.sev-info::before{background:#6c6c6c;box-shadow:none}
+  ul.issues li.sev-medium::before{background:var(--orange);box-shadow:0 0 8px rgba(255,159,26,.7)}
+  ul.issues li.sev-critical{
+    border-color:rgba(255,30,30,.65);
+    background:rgba(255,30,30,.08);
+    color:#ffd6d6;
+  }
+  ul.issues li.sev-critical::before{
+    background:var(--red-bright);
+    box-shadow:0 0 12px rgba(255,30,30,.9);
+    animation:pulse-dot 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse-dot{
+    0%,100%{transform:scale(1);opacity:1}
+    50%{transform:scale(1.35);opacity:.7}
+  }
 
   .kv{display:grid;grid-template-columns:minmax(120px,34%) 1fr;gap:10px;
       padding:7px 0;border-bottom:1px dashed #1e1e1e;font-size:12.5px}
@@ -230,8 +334,9 @@
     border:1px solid var(--border);background:#0d0d0d;color:var(--muted);
   }
   .tag.ok{border-color:rgba(255,212,0,.45);color:var(--yellow);background:var(--yellow-soft)}
-  .tag.warn{border-color:rgba(255,159,26,.45);color:var(--orange);background:rgba(255,159,26,.08)}
-  .tag.bad{border-color:rgba(255,77,77,.45);color:var(--red);background:rgba(255,77,77,.08)}
+  .tag.warn{border-color:rgba(255,159,26,.45);color:var(--orange);background:var(--orange-soft)}
+  .tag.bad{border-color:rgba(255,77,77,.45);color:var(--red);background:var(--red-soft)}
+  .tag.info{border-color:var(--border-2);color:#cfcfcf;background:#0f0f0f}
 
   .muted{color:var(--muted)}
   .small{font-size:12px}
@@ -251,7 +356,6 @@
     font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfcfcf;
   }
 
-  /* ---------- loader / error ---------- */
   .loader{display:flex;align-items:center;gap:12px;padding:22px 4px;color:var(--muted);font-size:13px}
   .spinner{
     width:22px;height:22px;border-radius:50%;
@@ -261,7 +365,7 @@
   @keyframes spin{to{transform:rotate(360deg)}}
 
   .error{
-    border:1px solid rgba(255,77,77,.45);background:rgba(255,77,77,.08);
+    border:1px solid rgba(255,77,77,.45);background:var(--red-soft);
     color:#ffbcbc;border-radius:10px;padding:12px 14px;font-size:13px;margin-bottom:14px;
   }
 
@@ -271,8 +375,46 @@
   }
   .empty .big{font-size:26px;color:var(--yellow);display:block;margin-bottom:8px;opacity:.85}
 
+  .conflict-banner{
+    border:1px solid rgba(255,30,30,.65);
+    background:linear-gradient(180deg,rgba(255,30,30,.12),rgba(255,30,30,.04));
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:14px;
+    display:flex;align-items:flex-start;gap:12px;
+  }
+  .conflict-banner .icon{
+    flex:none;width:32px;height:32px;border-radius:8px;
+    background:var(--red-bright);color:#fff;display:grid;place-items:center;
+    font-weight:900;font-size:18px;
+    box-shadow:0 0 20px rgba(255,30,30,.5);
+  }
+  .conflict-banner .txt{flex:1}
+  .conflict-banner h4{
+    margin:0 0 4px;color:#ffd6d6;font-size:13.5px;letter-spacing:.03em;font-weight:800;
+  }
+  .conflict-banner p{margin:0;color:#ffbaba;font-size:12.5px;line-height:1.5}
+  .conflict-banner .list{
+    margin:8px 0 0;padding-left:18px;color:#ffbaba;font-size:12px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+
   footer.disclaimer{
     margin-top:26px;font-size:11.5px;color:#6d6d6d;text-align:center;line-height:1.7;
+  }
+
+  @media print {
+    body{background:#fff;color:#000}
+    header.top, #emptyState, #loading, .btn, details.raw, footer.disclaimer,
+    .api-box, .health, .img-actions, .conflict-banner{display:none !important}
+    .wrap{max-width:100%;padding:0}
+    .grid{display:block}
+    .card{border:1px solid #ccc;background:#fff;color:#000;page-break-inside:avoid}
+    .annotated{border:1px solid #333}
+    .tag{border-color:#999;color:#000;background:#eee}
+    details.collapse > summary .hint{display:none}
+    details.collapse > summary{color:#555}
+    details.collapse > summary::before{color:#000}
   }
 </style>
 </head>
@@ -303,7 +445,6 @@
 <div class="wrap">
   <div class="grid">
 
-    <!-- ============ LEFT: UPLOAD ============ -->
     <div>
       <div class="card">
         <h2>Upload <span class="accent">document</span></h2>
@@ -340,14 +481,14 @@
       <div class="card">
         <h2>How it works</h2>
         <ul class="issues">
-          <li class="sev-ok"><strong>ELA heatmap</strong> — highlights regions re-saved after editing.</li>
+          <li class="sev-ok"><strong>ELA heatmap</strong> — highlights compression anomalies in red for manual review.</li>
+          <li class="sev-ok"><strong>OCR field checks</strong> — reads amount, date &amp; reference; flags <b>conflicting values</b> in red.</li>
           <li class="sev-ok"><strong>Metadata audit</strong> — flags Photoshop, Canva, Word, stripped EXIF.</li>
-          <li class="sev-ok"><strong>AI forensic examiner</strong> — vision model reads typography &amp; layout.</li>
+          <li class="sev-ok"><strong>AI examiner</strong> — vision model reviews typography &amp; layout.</li>
         </ul>
       </div>
     </div>
 
-    <!-- ============ RIGHT: RESULTS ============ -->
     <div>
       <div id="errorBox" class="error hidden"></div>
 
@@ -356,7 +497,7 @@
           <div class="spinner"></div>
           <div>
             <div style="color:var(--text);font-weight:600">Analyzing document…</div>
-            <div class="small">ELA · metadata · AI forensic pass</div>
+            <div class="small">ELA · OCR · metadata · AI forensic pass</div>
           </div>
         </div>
       </div>
@@ -364,12 +505,20 @@
       <div id="emptyState" class="empty">
         <span class="big">◈</span>
         Upload a proof of payment to begin screening.<br />
-        Results will appear here.
+        A report with highlighted regions for manual review will appear here.
       </div>
 
       <div id="results" class="hidden">
 
-        <!-- verdict -->
+        <div id="conflictBanner" class="conflict-banner hidden">
+          <div class="icon">!</div>
+          <div class="txt">
+            <h4>Conflicting values detected</h4>
+            <p id="conflictText"></p>
+            <ul class="list" id="conflictList"></ul>
+          </div>
+        </div>
+
         <div class="card">
           <div class="result-head">
             <div class="ring-wrap">
@@ -387,14 +536,45 @@
               <div class="chips" id="fileChips"></div>
             </div>
           </div>
+
+          <div class="btn-row" style="margin-top:18px">
+            <button class="btn ghost tiny" id="printBtn" style="flex:0 0 auto">🖨 Print report</button>
+            <button class="btn ghost tiny" id="downloadJsonBtn" style="flex:0 0 auto">⬇ JSON</button>
+          </div>
         </div>
 
-        <!-- scores -->
+        <div class="card">
+          <details class="collapse" id="annotatedDetails">
+            <summary>
+              Forensic report <span class="accent">— annotated evidence</span>
+              <span class="hint" id="annotatedHint">show</span>
+            </summary>
+            <div class="collapse-body">
+              <div class="annotated" id="annotatedWrap">
+                <img id="annotatedImg" alt="Annotated document" />
+                <div class="legend">
+                  <span><i class="sw red"></i> ELA hotspot box — possible edit</span>
+                  <span><i class="sw orange"></i> OCR field box — amount / date / reference</span>
+                  <span><i class="sw conflict"></i> ⚠ Conflicting value — strong tampering signal</span>
+                </div>
+              </div>
+              <div class="img-actions">
+                <button class="btn ghost tiny" id="downloadImgBtn">⬇ Download annotated image</button>
+                <button class="btn ghost tiny" id="openImgBtn">⤢ Open full size</button>
+              </div>
+            </div>
+          </details>
+        </div>
+
         <div class="card">
           <h2>Score <span class="accent">breakdown</span></h2>
           <div class="bar-row">
             <div class="bar-top"><span class="label">ELA (compression forensics)</span><span class="val" id="valEla">–</span></div>
             <div class="bar"><span id="barEla"></span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-top"><span class="label">OCR field validation</span><span class="val" id="valOcr">–</span></div>
+            <div class="bar"><span id="barOcr"></span></div>
           </div>
           <div class="bar-row">
             <div class="bar-top"><span class="label">Metadata consistency</span><span class="val" id="valMeta">–</span></div>
@@ -407,19 +587,31 @@
           <div id="elaDetails" class="chips" style="margin-top:14px"></div>
         </div>
 
-        <!-- issues -->
         <div class="card">
-          <h2>Findings <span class="accent">&amp; issues</span></h2>
-          <ul class="issues" id="issuesList"></ul>
+          <h2>Findings <span class="accent">&amp; evidence</span>
+            <span class="count" id="findingCount"></span>
+          </h2>
+          <div id="findingsGrouped"></div>
+          <div id="issuesFallback" class="hidden">
+            <ul class="issues" id="issuesList"></ul>
+          </div>
         </div>
 
-        <!-- AI -->
+        <div class="card">
+          <h2>Extracted <span class="accent">fields (OCR)</span></h2>
+          <div id="ocrTags" style="margin-bottom:12px"></div>
+          <div id="ocrBody"></div>
+          <div id="ocrIssuesWrap" class="hidden" style="margin-top:12px">
+            <div class="small muted" style="letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px">Validation issues</div>
+            <ul class="issues" id="ocrIssuesList"></ul>
+          </div>
+        </div>
+
         <div class="card">
           <h2>AI <span class="accent">forensic examiner</span></h2>
           <div id="aiBody"></div>
         </div>
 
-        <!-- metadata -->
         <div class="card">
           <h2>Metadata</h2>
           <div id="metaTags" style="margin-bottom:12px"></div>
@@ -447,7 +639,6 @@
 
   const els = {
     apiBase:    $("#apiBase"),
-    health:     $("#health"),
     healthDot:  $("#healthDot"),
     healthText: $("#healthText"),
     drop:       $("#drop"),
@@ -469,10 +660,29 @@
     verdictSub:   $("#verdictSub"),
     fileChips:    $("#fileChips"),
     valEla:  $("#valEla"),  barEla:  $("#barEla"),
+    valOcr:  $("#valOcr"),  barOcr:  $("#barOcr"),
     valMeta: $("#valMeta"), barMeta: $("#barMeta"),
     valAi:   $("#valAi"),   barAi:   $("#barAi"),
     elaDetails:  $("#elaDetails"),
-    issuesList:  $("#issuesList"),
+    annotatedImg: $("#annotatedImg"),
+    annotatedWrap:$("#annotatedWrap"),
+    annotatedDetails: $("#annotatedDetails"),
+    annotatedHint:    $("#annotatedHint"),
+    downloadImgBtn: $("#downloadImgBtn"),
+    openImgBtn:  $("#openImgBtn"),
+    printBtn:    $("#printBtn"),
+    downloadJsonBtn: $("#downloadJsonBtn"),
+    findingsGrouped: $("#findingsGrouped"),
+    issuesFallback:  $("#issuesFallback"),
+    issuesList:      $("#issuesList"),
+    findingCount:    $("#findingCount"),
+    conflictBanner:  $("#conflictBanner"),
+    conflictText:    $("#conflictText"),
+    conflictList:    $("#conflictList"),
+    ocrTags:     $("#ocrTags"),
+    ocrBody:     $("#ocrBody"),
+    ocrIssuesWrap: $("#ocrIssuesWrap"),
+    ocrIssuesList: $("#ocrIssuesList"),
     aiBody:      $("#aiBody"),
     metaTags:    $("#metaTags"),
     metaBody:    $("#metaBody"),
@@ -482,6 +692,32 @@
 
   let selectedFile = null;
   let previewUrl = null;
+  let lastResult = null;
+  let annotatedDataUrl = null;
+
+  /* ---------------- collapsible sections ---------------- */
+  function syncCollapseHint(details, hintEl) {
+    if (!hintEl) return;
+    hintEl.textContent = details.open ? "hide" : "show";
+  }
+  if (els.annotatedDetails) {
+    syncCollapseHint(els.annotatedDetails, els.annotatedHint);
+    els.annotatedDetails.addEventListener("toggle", () =>
+      syncCollapseHint(els.annotatedDetails, els.annotatedHint)
+    );
+  }
+
+  /* ---------------- print: force all collapsibles open ---------------- */
+  let collapsedBeforePrint = [];
+  window.addEventListener("beforeprint", () => {
+    collapsedBeforePrint = Array.from(document.querySelectorAll("details.collapse"))
+      .filter(d => !d.open);
+    collapsedBeforePrint.forEach(d => { d.open = true; });
+  });
+  window.addEventListener("afterprint", () => {
+    collapsedBeforePrint.forEach(d => { d.open = false; });
+    collapsedBeforePrint = [];
+  });
 
   /* ---------------- api base ---------------- */
   const stored = localStorage.getItem("pop_api_base");
@@ -494,7 +730,6 @@
     checkHealth();
   });
 
-  /* ---------------- health ---------------- */
   async function checkHealth() {
     els.healthDot.className = "dot";
     els.healthText.textContent = "checking…";
@@ -503,9 +738,10 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       els.healthDot.className = "dot ok";
-      els.healthText.textContent = data.ai_available
-        ? `online · AI: ${data.ai_model}`
-        : "online · AI off";
+      const parts = [];
+      parts.push(data.ai_available ? `AI: ${data.ai_model}` : "AI off");
+      parts.push(data.ocr_available ? "OCR on" : "OCR off");
+      els.healthText.textContent = "online · " + parts.join(" · ");
     } catch (err) {
       els.healthDot.className = "dot bad";
       els.healthText.textContent = "offline";
@@ -513,7 +749,6 @@
   }
   checkHealth();
 
-  /* ---------------- file selection ---------------- */
   function humanSize(bytes) {
     if (bytes < 1024) return bytes + " B";
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
@@ -596,7 +831,6 @@
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); els.fileInput.click(); }
   });
 
-  /* ---------------- errors ---------------- */
   function showError(msg) {
     els.errorBox.textContent = msg;
     els.errorBox.classList.remove("hidden");
@@ -606,7 +840,6 @@
     els.errorBox.textContent = "";
   }
 
-  /* ---------------- verify ---------------- */
   els.verifyBtn.addEventListener("click", async () => {
     if (!selectedFile) return;
 
@@ -646,7 +879,6 @@
     }
   });
 
-  /* ---------------- rendering helpers ---------------- */
   function scoreClass(v) {
     if (v >= 75) return "";
     if (v >= 50) return "mid";
@@ -677,15 +909,12 @@
     for (const [k, v] of entries) {
       const row = document.createElement("div");
       row.className = "kv";
-
       const key = document.createElement("div");
       key.className = "kv-k";
       key.textContent = k;
-
       const val = document.createElement("div");
       val.className = "kv-v";
       val.textContent = typeof v === "object" ? JSON.stringify(v) : String(v);
-
       row.append(key, val);
       container.appendChild(row);
     }
@@ -698,16 +927,224 @@
     return span;
   }
 
-  /* ---------------- render ---------------- */
+  function severityClass(sev) {
+    switch ((sev || "").toLowerCase()) {
+      case "critical": return "sev-critical";
+      case "high":     return "sev-high";
+      case "medium":   return "sev-medium";
+      case "info":     return "sev-info";
+      default:         return "sev-ok";
+    }
+  }
+
+  function kindLabel(kind) {
+    switch ((kind || "").toLowerCase()) {
+      case "ela":      return "Compression (ELA)";
+      case "ocr":      return "OCR field validation";
+      case "metadata": return "Metadata";
+      case "ai":       return "AI examiner";
+      default:         return (kind || "general").toString().toUpperCase();
+    }
+  }
+
+  function renderFindings(report, fallbackIssues) {
+    els.findingsGrouped.innerHTML = "";
+    const findings = (report && Array.isArray(report.findings)) ? report.findings : [];
+
+    if (!findings.length) {
+      els.findingsGrouped.classList.add("hidden");
+      els.issuesFallback.classList.remove("hidden");
+      els.findingCount.textContent = `${(fallbackIssues || []).length} item(s)`;
+      els.issuesList.innerHTML = "";
+      const issues = Array.isArray(fallbackIssues) ? fallbackIssues : [];
+      if (!issues.length) {
+        const li = document.createElement("li");
+        li.className = "sev-ok";
+        li.textContent = "No issues detected.";
+        els.issuesList.appendChild(li);
+        return;
+      }
+      issues.forEach(text => {
+        const li = document.createElement("li");
+        const t = String(text).toLowerCase();
+        if (t.includes("conflicting")) li.className = "sev-critical";
+        else if (t.includes("tamper") || t.includes("editing") || t.includes("flagged")) li.className = "sev-high";
+        else if (t.includes("minor") || t.includes("suspicious")) li.className = "sev-medium";
+        li.textContent = String(text);
+        els.issuesList.appendChild(li);
+      });
+      return;
+    }
+
+    els.findingsGrouped.classList.remove("hidden");
+    els.issuesFallback.classList.add("hidden");
+    els.findingCount.textContent = `${findings.length} item(s)`;
+
+    const groups = {};
+    findings.forEach(f => {
+      const k = (f.kind || "general").toLowerCase();
+      (groups[k] = groups[k] || []).push(f);
+    });
+
+    const order = ["ocr", "ela", "metadata", "ai", "general"];
+    const orderedKeys = order.filter(k => groups[k]);
+    Object.keys(groups).forEach(k => { if (!orderedKeys.includes(k)) orderedKeys.push(k); });
+
+    orderedKeys.forEach(kind => {
+      const group = document.createElement("div");
+      group.className = "finding-group " + kind;
+
+      const h = document.createElement("h4");
+      h.textContent = kindLabel(kind);
+      group.appendChild(h);
+
+      const ul = document.createElement("ul");
+      ul.className = "issues";
+
+      const sevOrder = {critical: 0, high: 1, medium: 2, info: 3};
+      groups[kind].sort((a, b) =>
+        (sevOrder[(a.severity || "").toLowerCase()] ?? 9) -
+        (sevOrder[(b.severity || "").toLowerCase()] ?? 9)
+      );
+
+      groups[kind].forEach(f => {
+        const li = document.createElement("li");
+        li.className = severityClass(f.severity);
+        li.textContent = String(f.message || "");
+        ul.appendChild(li);
+      });
+
+      group.appendChild(ul);
+      els.findingsGrouped.appendChild(group);
+    });
+  }
+
+  function renderOcr(ocr) {
+    els.ocrTags.innerHTML = "";
+    els.ocrBody.innerHTML = "";
+
+    if (!ocr || !Object.keys(ocr).length) {
+      els.ocrBody.innerHTML = '<p class="muted small" style="margin:0">No OCR data returned.</p>';
+      return;
+    }
+
+    const amounts = Array.isArray(ocr.amounts) ? ocr.amounts : [];
+    const dates = Array.isArray(ocr.dates) ? ocr.dates : [];
+    const reference = ocr.reference || null;
+
+    const distinctAmounts = new Set(amounts.map(a => Number(a).toFixed(2)));
+    const distinctDates = new Set(dates);
+
+    if (amounts.length) {
+      const kind = distinctAmounts.size > 1 ? "bad" : "ok";
+      els.ocrTags.appendChild(tag(
+        "Amount" + (amounts.length > 1 ? "s" : "") + ": " +
+        amounts.map(a => "R" + Number(a).toFixed(2)).join(", "),
+        kind
+      ));
+    } else {
+      els.ocrTags.appendChild(tag("No amount detected", "warn"));
+    }
+
+    if (dates.length) {
+      const kind = distinctDates.size > 1 ? "bad" : "ok";
+      els.ocrTags.appendChild(tag("Date" + (dates.length > 1 ? "s" : "") + ": " + dates.join(", "), kind));
+    } else {
+      els.ocrTags.appendChild(tag("No date detected", "warn"));
+    }
+
+    if (reference) {
+      els.ocrTags.appendChild(tag("Reference: " + reference, "ok"));
+    } else {
+      els.ocrTags.appendChild(tag("No reference detected", "warn"));
+    }
+
+    if (typeof ocr.line_count === "number") {
+      els.ocrTags.appendChild(tag(`${ocr.line_count} line(s)`, "info"));
+    }
+
+    const detail = {
+      amounts: amounts.map(a => "R" + Number(a).toFixed(2)),
+      dates,
+      reference: reference || "—",
+      line_count: ocr.line_count,
+      char_count: ocr.char_count,
+    };
+    renderKV(els.ocrBody, detail);
+
+    if (ocr.raw_text && typeof ocr.raw_text === "string" && ocr.raw_text.trim()) {
+      const wrap = document.createElement("details");
+      wrap.className = "raw";
+      wrap.style.marginTop = "10px";
+      const summary = document.createElement("summary");
+      summary.textContent = "Raw OCR text";
+      const pre = document.createElement("pre");
+      pre.textContent = ocr.raw_text;
+      wrap.append(summary, pre);
+      els.ocrBody.appendChild(wrap);
+    }
+  }
+
+  function renderConflictBanner(data) {
+    const conflicts = Array.isArray(data.conflicts) ? data.conflicts : [];
+    if (!conflicts.length) {
+      els.conflictBanner.classList.add("hidden");
+      return;
+    }
+
+    els.conflictBanner.classList.remove("hidden");
+
+    const byKind = {};
+    conflicts.forEach(c => {
+      (byKind[c.kind] = byKind[c.kind] || []).push(c.value);
+    });
+
+    const parts = [];
+    if (byKind.amount) parts.push(`${byKind.amount.length} conflicting amount(s)`);
+    if (byKind.date) parts.push(`${byKind.date.length} conflicting date(s)`);
+
+    els.conflictText.textContent =
+      `The document contains multiple different values for the same field — ` +
+      `a reason to review the document carefully; OCR can also misread text. ` +
+      `${parts.join(" and ")} detected. Locations are boxed in red on the annotated image.`;
+
+    els.conflictList.innerHTML = "";
+    conflicts.forEach(c => {
+      const li = document.createElement("li");
+      li.textContent = `⚠ ${c.kind.toUpperCase()}  →  ${c.value}`;
+      els.conflictList.appendChild(li);
+    });
+  }
+
+  function renderAnnotated(report) {
+    const dataUrl = report && report.annotated_image ? report.annotated_image : null;
+    annotatedDataUrl = dataUrl;
+
+    if (!dataUrl) {
+      els.annotatedWrap.style.display = "none";
+      els.downloadImgBtn.disabled = true;
+      els.openImgBtn.disabled = true;
+      return;
+    }
+
+    els.annotatedWrap.style.display = "";
+    els.annotatedImg.src = dataUrl;
+    els.downloadImgBtn.disabled = false;
+    els.openImgBtn.disabled = false;
+  }
+
   function renderResult(data) {
+    lastResult = data;
     els.emptyState.classList.add("hidden");
     els.results.classList.remove("hidden");
 
     const overall = Number(data.overall_score) || 0;
     const valid = !!data.valid;
 
-    /* ring */
-    els.ringFg.style.stroke = valid ? "var(--yellow)" : "var(--red)";
+    const conflictCount = (data.report && data.report.conflict_count) || 0;
+    const isCritical = conflictCount > 0;
+
+    els.ringFg.style.stroke = valid ? "var(--yellow)" : (isCritical ? "var(--red-bright)" : "var(--red)");
     els.ringFg.style.strokeDashoffset = RING_CIRCUMFERENCE;
     els.overallScore.textContent = "0";
     requestAnimationFrame(() => {
@@ -715,17 +1152,24 @@
       animateNumber(els.overallScore, overall, 850);
     });
 
-    /* verdict */
-    els.verdictPill.textContent = valid ? "PASSED" : "INVESTIGATE";
-    els.verdictPill.className = "pill " + (valid ? "pass" : "fail");
-    els.verdictTitle.textContent = valid
-      ? "No tampering indicators detected"
-      : "Potential tampering — manual review advised";
-    els.verdictSub.textContent = valid
-      ? "All available forensic gates passed."
-      : "One or more forensic gates flagged this document.";
+    if (valid) {
+      els.verdictPill.textContent = "PASSED";
+      els.verdictPill.className = "pill pass";
+      els.verdictTitle.textContent = "No tampering indicators detected";
+      els.verdictSub.textContent = "No indicators were flagged by the available checks; this does not prove the payment is genuine.";
+    } else if (isCritical) {
+      els.verdictPill.textContent = "CONFLICT DETECTED";
+      els.verdictPill.className = "pill critical";
+      els.verdictTitle.textContent = "Conflicting values — review required";
+      els.verdictSub.textContent =
+        "The same field has different values in the document. This is a reason for manual review, not proof of tampering.";
+    } else {
+      els.verdictPill.textContent = "INVESTIGATE";
+      els.verdictPill.className = "pill fail";
+      els.verdictTitle.textContent = "Potential tampering — manual review advised";
+      els.verdictSub.textContent = "One or more forensic gates flagged this document.";
+    }
 
-    /* file chips */
     const f = data.file || {};
     els.fileChips.innerHTML = "";
     const chips = [];
@@ -743,17 +1187,17 @@
       els.fileChips.appendChild(s);
     });
 
-    /* scores */
     const scores = data.scores || {};
     setBar(els.barEla,  els.valEla,  scores.ela);
+    setBar(els.barOcr,  els.valOcr,  scores.ocr);
     setBar(els.barMeta, els.valMeta, scores.metadata);
     setBar(els.barAi,   els.valAi,   scores.ai);
 
-    /* ELA details */
     els.elaDetails.innerHTML = "";
     const ela = data.ela || {};
     if (Object.keys(ela).length) {
       Object.entries(ela).forEach(([k, v]) => {
+        if (typeof v === "object" && v !== null) return;
         const s = document.createElement("span");
         s.className = "chip";
         s.textContent = `${k}: ${v}`;
@@ -761,26 +1205,31 @@
       });
     }
 
-    /* issues */
-    els.issuesList.innerHTML = "";
-    const issues = Array.isArray(data.issues) ? data.issues : [];
-    if (!issues.length) {
-      const li = document.createElement("li");
-      li.className = "sev-ok";
-      li.textContent = "No issues detected.";
-      els.issuesList.appendChild(li);
-    } else {
-      issues.forEach(text => {
+    renderAnnotated(data.report);
+    if (els.annotatedDetails) {
+      els.annotatedDetails.open = true;
+      syncCollapseHint(els.annotatedDetails, els.annotatedHint);
+    }
+    renderFindings(data.report, data.issues);
+    renderOcr(data.ocr);
+    renderConflictBanner(data);
+
+    const ocrIssues = Array.isArray(data.ocr_issues) ? data.ocr_issues : [];
+    if (ocrIssues.length) {
+      els.ocrIssuesWrap.classList.remove("hidden");
+      els.ocrIssuesList.innerHTML = "";
+      ocrIssues.forEach(t => {
         const li = document.createElement("li");
-        const t = String(text).toLowerCase();
-        if (t.includes("tamper") || t.includes("editing") || t.includes("revision") ||
-            t.includes("flagged")) li.className = "sev-high";
-        els.issuesList.appendChild(li);
-        li.textContent = String(text);
+        const lower = String(t).toLowerCase();
+        if (lower.includes("conflicting")) li.className = "sev-critical";
+        else li.className = "sev-medium";
+        li.textContent = String(t);
+        els.ocrIssuesList.appendChild(li);
       });
+    } else {
+      els.ocrIssuesWrap.classList.add("hidden");
     }
 
-    /* AI panel */
     const ai = data.ai || {};
     els.aiBody.innerHTML = "";
     if (!ai.available) {
@@ -797,8 +1246,8 @@
           ? tag("Tampering detected", "bad")
           : tag("No tampering detected", "ok")
       );
-      tags.appendChild(tag(`Confidence ${ai.confidence}%`, ai.confidence >= 70 ? "warn" : ""));
-      if (ai.model) tags.appendChild(tag(ai.model));
+      tags.appendChild(tag(`Confidence ${ai.confidence}%`, ai.confidence >= 70 ? "warn" : "info"));
+      if (ai.model) tags.appendChild(tag(ai.model, "info"));
       els.aiBody.appendChild(tags);
 
       if (Array.isArray(ai.findings) && ai.findings.length) {
@@ -807,7 +1256,7 @@
         ul.style.marginBottom = "12px";
         ai.findings.forEach(finding => {
           const li = document.createElement("li");
-          li.className = ai.tampering_detected ? "sev-high" : "sev-ok";
+          li.className = ai.tampering_detected ? "sev-high" : "sev-info";
           li.textContent = String(finding);
           ul.appendChild(li);
         });
@@ -824,7 +1273,6 @@
       }
     }
 
-    /* metadata */
     const meta = data.metadata || {};
     els.metaTags.innerHTML = "";
     if ("has_exif" in meta) {
@@ -833,7 +1281,7 @@
       );
     }
     if (meta.editing_detected) els.metaTags.appendChild(tag("Editing software detected", "bad"));
-    if (meta.screenshot_detected) els.metaTags.appendChild(tag("Screenshot source", "warn"));
+    if (meta.screenshot_detected) els.metaTags.appendChild(tag("Screenshot source", "info"));
     if (meta.software) els.metaTags.appendChild(tag("Software: " + meta.software, "warn"));
 
     const skip = new Set(["editing_detected", "screenshot_detected", "has_exif", "values", "fields"]);
@@ -855,7 +1303,6 @@
       renderKV(sub, meta.values);
     }
 
-    /* raw + disclaimer */
     els.rawJson.textContent = JSON.stringify(data, null, 2);
     els.disclaimer.textContent = data.note || "";
     if (data.timestamp) {
@@ -878,6 +1325,59 @@
     }
     requestAnimationFrame(tick);
   }
+
+  function dataUrlToBlob(dataUrl) {
+    const [meta, base64] = dataUrl.split(",");
+    const mime = /:(.*?);/.exec(meta)[1];
+    const bin = atob(base64);
+    const len = bin.length;
+    const arr = new Uint8Array(len);
+    for (let i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  els.downloadImgBtn.addEventListener("click", () => {
+    if (!annotatedDataUrl) return;
+    const base = (lastResult?.file?.filename || "document").replace(/\.[^.]+$/, "");
+    triggerDownload(dataUrlToBlob(annotatedDataUrl), base + "_annotated.png");
+  });
+
+  els.openImgBtn.addEventListener("click", () => {
+    if (!annotatedDataUrl) return;
+    const w = window.open("", "_blank");
+    if (!w) return;
+    w.document.write(
+      '<title>Annotated — POP Verifier</title>' +
+      '<body style="margin:0;background:#111;display:grid;place-items:center;min-height:100vh">' +
+      '<img src="' + annotatedDataUrl + '" style="max-width:100%;max-height:100vh;display:block">' +
+      '</body>'
+    );
+    w.document.close();
+  });
+
+  els.downloadJsonBtn.addEventListener("click", () => {
+    if (!lastResult) return;
+    const base = (lastResult?.file?.filename || "document").replace(/\.[^.]+$/, "");
+    triggerDownload(
+      new Blob([JSON.stringify(lastResult, null, 2)], { type: "application/json" }),
+      base + "_report.json"
+    );
+  });
+
+  els.printBtn.addEventListener("click", () => {
+    window.print();
+  });
 })();
 </script>
 </body>
